@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Workday</title>
+<style>
+:root{--burg:#652638;--wine:#501C2B;--lesp:#9A8172;--mocha:#C5B2A5;--beige:#E8DED5;--ivory:#F7F4F0;--desp:#352A26;
+--serif:Fraunces,"Iowan Old Style","Palatino Linotype","Book Antiqua",Palatino,Georgia,serif;
+--sans:Nunito,"Avenir Next",Avenir,"Segoe UI",Helvetica,Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{background:transparent;font-family:var(--sans);color:var(--desp)}
+body{padding:4px}
+.card{position:relative;background:var(--wine);border:0;color:var(--ivory);border-radius:22px;padding:24px 30px;display:grid;grid-template-columns:200px 1px 1fr 1px 260px;gap:30px;align-items:center}
+.vr{align-self:stretch;background:rgba(197,178,165,.28)}
+.greet{font-family:var(--sans);font-weight:600;font-size:17px;color:var(--mocha)}
+.clock{font-family:var(--serif);font-size:50px;line-height:1.05;letter-spacing:-.5px;margin-top:2px;white-space:nowrap}
+.clock small{font-family:var(--sans);font-size:14px;letter-spacing:.06em;color:var(--mocha);margin-left:4px}
+.date{font-size:13px;color:var(--mocha);margin-top:4px}
+.lbl{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--mocha)}
+.row{display:flex;justify-content:space-between;align-items:baseline}
+.pct{font-family:var(--serif);font-size:26px;color:var(--ivory)}
+.track{height:7px;border-radius:7px;background:rgba(247,244,240,.14);margin:10px 0 12px;overflow:hidden}
+.fill{height:100%;width:0;border-radius:7px;background:var(--mocha);transition:width .6s}
+.left{font-size:14px}.left b{font-weight:600}
+.hours{font-size:12px;color:var(--mocha);margin-top:2px}
+.days{display:flex;gap:6px}
+.day{width:26px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;font-weight:600;color:var(--mocha);border:1px solid rgba(197,178,165,.4);background:transparent}
+.day.past{background:rgba(247,244,240,.12);border-color:transparent;color:var(--mocha)}
+.day.today{background:var(--ivory);border-color:var(--ivory);color:var(--wine)}
+.focus{width:100%;margin-top:10px;border:0;border-bottom:1.5px solid var(--mocha);background:transparent;font-family:var(--serif);font-size:19px;color:var(--ivory);padding:4px 0 8px;outline:none}
+.focus::placeholder{color:rgba(197,178,165,.75)}
+.focus:focus{border-color:var(--ivory)}
+.hint{font-size:11px;color:rgba(197,178,165,.7);margin-top:6px}
+.gear{position:absolute;top:12px;right:14px;width:26px;height:26px;border-radius:50%;border:0;background:transparent;color:var(--mocha);cursor:pointer;display:grid;place-items:center}
+.gear:hover,.gear:focus-visible{background:rgba(247,244,240,.12);color:var(--ivory);outline:none}
+.set{display:none;grid-column:1/-1;border-top:1px solid rgba(197,178,165,.28);padding-top:16px;gap:22px;flex-wrap:wrap;align-items:end}
+.set.on{display:flex}
+.set label{display:flex;flex-direction:column;gap:6px;font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--mocha)}
+.set input,.set select{font:inherit;font-size:14px;letter-spacing:0;text-transform:none;color:var(--desp);background:#fff;border:1px solid var(--beige);border-radius:8px;padding:6px 8px}
+@media (max-width:860px){.card{grid-template-columns:1fr;gap:18px}.vr{display:none}}
+</style></head><body>
+<div class="card" role="region" aria-label="Workday">
+  <div>
+    <div class="greet" id="greet">Good morning</div>
+    <div class="clock"><span id="time">–</span><small id="ampm"></small></div>
+    <div class="date" id="date"></div>
+  </div>
+  <div class="vr"></div>
+  <div>
+    <div class="row"><span class="lbl">Workday</span><span class="pct" id="pct">0%</span></div>
+    <div class="track" aria-hidden="true"><div class="fill" id="fill"></div></div>
+    <div class="row">
+      <div><div class="left" id="left"></div><div class="hours" id="hours"></div></div>
+      <div class="days" id="days" aria-label="Work week"></div>
+    </div>
+  </div>
+  <div class="vr"></div>
+  <div>
+    <label class="lbl" for="focus">Today's focus</label>
+    <input class="focus" id="focus" maxlength="100" placeholder="What matters most today?">
+    <div class="hint">Clears itself each morning</div>
+  </div>
+  <button class="gear" id="gear" aria-label="Workday settings" aria-expanded="false">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>
+  </button>
+  <div class="set" id="set">
+    <label>Start<input type="time" id="s"></label>
+    <label>End<input type="time" id="e"></label>
+    <label>Clock<select id="f"><option value="12">12-hour</option><option value="24">24-hour</option></select></label>
+    <label>Work week<select id="wk"><option value="4">4 days</option><option value="5">5 days</option><option value="6">6 days</option></select></label>
+  </div>
+</div>
+<script>
+(function(){
+var K="cwh-workday-focus",KS="cwh-workday-settings";
+function get(k,d){try{var v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}}
+function put(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var cfg={start:"09:00",end:"17:00",fmt:"12",week:"5"};
+try{var sv=JSON.parse(get(KS,"{}"));for(var k in sv)cfg[k]=sv[k]}catch(e){}
+var $=function(i){return document.getElementById(i)};
+$("s").value=cfg.start;$("e").value=cfg.end;$("f").value=cfg.fmt;$("wk").value=cfg.week;
+function save(){cfg.start=$("s").value||"09:00";cfg.end=$("e").value||"17:00";cfg.fmt=$("f").value;cfg.week=$("wk").value;put(KS,JSON.stringify(cfg));tick()}
+["s","e","f","wk"].forEach(function(i){$(i).addEventListener("change",save)});
+$("gear").addEventListener("click",function(){var on=$("set").classList.toggle("on");this.setAttribute("aria-expanded",on)});
+var today=new Date().toDateString(),st={};
+try{st=JSON.parse(get(K,"{}"))}catch(e){}
+$("focus").value=st.date===today?(st.text||""):"";
+$("focus").addEventListener("input",function(){put(K,JSON.stringify({date:today,text:this.value}))});
+function mins(t){var p=t.split(":");return(+p[0])*60+(+p[1])}
+function fmtT(m){var h=Math.floor(m/60)%24,mm=("0"+(m%60)).slice(-2);if(cfg.fmt==="24")return("0"+h).slice(-2)+":"+mm;var ap=h<12?"am":"pm";h=h%12||12;return h+(mm==="00"?"":":"+mm)+ap}
+function dur(m){var h=Math.floor(m/60),r=m%60;return(h?h+"h ":"")+r+"m"}
+var MON=["January","February","March","April","May","June","July","August","September","October","November","December"],
+WD=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],L=["M","T","W","T","F","S"];
+function tick(){
+ var n=new Date(),h=n.getHours(),m=n.getMinutes();
+ $("greet").textContent=h<12?"Good morning":h<17?"Good afternoon":"Good evening";
+ if(cfg.fmt==="24"){$("time").textContent=("0"+h).slice(-2)+":"+("0"+m).slice(-2);$("ampm").textContent=""}
+ else{$("time").textContent=(h%12||12)+":"+("0"+m).slice(-2);$("ampm").textContent=h<12?"AM":"PM"}
+ $("date").textContent=WD[n.getDay()]+", "+MON[n.getMonth()]+" "+n.getDate();
+ var s=mins(cfg.start),e=mins(cfg.end);if(e<=s)e+=1440;var c=h*60+m,days=+cfg.week,dow=(n.getDay()+6)%7,work=dow<days,pct,left;
+ if(!work){pct=0;left="<b>Day off</b> — enjoy it"}
+ else if(c<s){pct=0;left="Starts in <b>"+dur(s-c)+"</b>"}
+ else if(c>=e){pct=100;left="<b>Done for today</b>"}
+ else{pct=Math.round((c-s)/(e-s)*100);left="<b>"+dur(e-c)+"</b> left today"}
+ $("pct").textContent=pct+"%";$("fill").style.width=pct+"%";$("left").innerHTML=left;$("hours").textContent=fmtT(s)+" – "+fmtT(e%1440);
+ var d="";for(var i=0;i<days;i++){d+='<span class="day'+(i<dow?" past":i===dow?" today":"")+'"'+(i===dow?' aria-current="date"':"")+'>'+L[i]+"</span>"}
+ $("days").innerHTML=d;
+}
+tick();setInterval(tick,20000);
+})();
+</script></body></html>
